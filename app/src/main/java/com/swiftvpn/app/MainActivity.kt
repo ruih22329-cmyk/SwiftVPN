@@ -8,6 +8,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,10 +16,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +35,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -83,7 +90,18 @@ class MainActivity : ComponentActivity() {
         configSaved = ConfigVault.hasConfig(this)
         vpnSettings = loadSettings()
         setContent {
-            MaterialTheme {
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    primary = Color(0xFF83A9FF),
+                    onPrimary = Color(0xFF071326),
+                    secondary = Color(0xFF67D8C1),
+                    background = Color(0xFF080F1D),
+                    surface = Color(0xFF111C2E),
+                    surfaceVariant = Color(0xFF1A2940),
+                    onSurface = Color(0xFFEAF1FF),
+                    onSurfaceVariant = Color(0xFFB4C2D8)
+                )
+            ) {
                 if (showSettings) {
                     SwiftVpnSettings(
                         configSaved = configSaved,
@@ -175,35 +193,144 @@ private fun SwiftVpnHome(
     onRequestPermission: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
-    Surface(modifier = Modifier.fillMaxSize()) {
+    val bg = Brush.verticalGradient(
+        colors = listOf(Color(0xFF10213B), Color(0xFF080F1D), Color(0xFF070C16))
+    )
+    Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF080F1D)) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            modifier = Modifier.fillMaxSize().background(bg)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 22.dp, vertical = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onOpenSettings) { Text("⚙ 设置") }
-            }
-            Text("SwiftVPN", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-            Spacer(modifier = Modifier.height(12.dp))
-            Text("简单、安全地连接自己的 VPN", style = MaterialTheme.typography.bodyLarge)
-            Spacer(modifier = Modifier.height(32.dp))
-            Card(
-                modifier = Modifier.widthIn(max = 420.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column(modifier = Modifier.padding(24.dp)) {
-                    Text("当前状态", style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(status, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(detail)
+                Column {
+                    Text("SWIFTVPN", style = MaterialTheme.typography.labelLarge,
+                        color = Color(0xFF83A9FF), fontWeight = FontWeight.Bold)
+                    Text("安全连接，自由掌控", style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFF9EADC4))
+                }
+                OutlinedButton(onClick = onOpenSettings, shape = RoundedCornerShape(16.dp)) {
+                    Text("⚙  设置")
                 }
             }
-            Spacer(modifier = Modifier.height(24.dp))
-            Button(onClick = onRequestPermission) { Text("申请 VPN 系统授权") }
-            Spacer(modifier = Modifier.height(16.dp))
-            Text("版本 0.2.0 · 中文开发预览版", style = MaterialTheme.typography.bodySmall)
+            Spacer(modifier = Modifier.height(30.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF14243B))
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(22.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("连接状态", color = Color(0xFF9EADC4),
+                        style = MaterialTheme.typography.labelLarge)
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(status, style = MaterialTheme.typography.headlineMedium,
+                        color = Color(0xFFEAF1FF), fontWeight = FontWeight.Bold)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(detail, style = MaterialTheme.typography.bodySmall,
+                        color = Color(0xFFB4C2D8))
+                    Spacer(modifier = Modifier.height(26.dp))
+                    Box(
+                        modifier = Modifier
+                            .size(188.dp)
+                            .background(
+                                Brush.radialGradient(
+                                    listOf(Color(0xFF315C9A), Color(0xFF1B3457), Color(0xFF14243B))
+                                ),
+                                RoundedCornerShape(100.dp)
+                            )
+                            .padding(12.dp)
+                            .background(Color(0xFF1D3A63), RoundedCornerShape(100.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("◈", color = Color(0xFFB8D0FF),
+                                style = MaterialTheme.typography.displayMedium)
+                            Text("SWIFT", color = Color.White,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Button(
+                        onClick = onRequestPermission,
+                        modifier = Modifier.fillMaxWidth().height(54.dp),
+                        shape = RoundedCornerShape(18.dp)
+                    ) {
+                        Text("申请 VPN 系统授权", style = MaterialTheme.typography.titleMedium)
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text("授权后仍需有效服务器配置和隧道引擎才能联网",
+                        color = Color(0xFF91A2BC), style = MaterialTheme.typography.labelSmall)
+                }
+            }
+            Spacer(modifier = Modifier.height(18.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Card(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF14243B))
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("当前节点", color = Color(0xFF91A2BC),
+                            style = MaterialTheme.typography.labelMedium)
+                        Spacer(Modifier.height(8.dp))
+                        Text("尚未选择", color = Color(0xFFEAF1FF),
+                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text("导入配置后使用", color = Color(0xFF91A2BC),
+                            style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+                Card(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF14243B))
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("协议", color = Color(0xFF91A2BC),
+                            style = MaterialTheme.typography.labelMedium)
+                        Spacer(Modifier.height(8.dp))
+                        Text("WireGuard", color = Color(0xFFEAF1FF),
+                            style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text("高效 · 现代加密", color = Color(0xFF91A2BC),
+                            style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(18.dp))
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF101B2D))
+            ) {
+                Column(Modifier.padding(18.dp)) {
+                    Text("快速入口", color = Color(0xFFEAF1FF),
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("服务器配置", color = Color(0xFFEAF1FF))
+                            Text("导入、替换和管理 .conf 文件",
+                                color = Color(0xFF91A2BC), style = MaterialTheme.typography.bodySmall)
+                        }
+                        TextButton(onClick = onOpenSettings) { Text("管理  ›") }
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(18.dp))
+            Text("SWIFTVPN  ·  DEVELOPMENT PREVIEW",
+                color = Color(0xFF60738F), style = MaterialTheme.typography.labelSmall)
         }
     }
 }
